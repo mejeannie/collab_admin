@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>샛별맘 협업 브랜드 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg:#FFF8F5; --surface:#fff; --surface2:#FFF0EA; --border:#F0D9D0;
+  --text:#2C1810; --text-soft:#8C6558; --text-muted:#BFA09A;
+  --accent:#E8836A; --accent-dark:#C4573C; --accent-light:#F5B8A8;
+  --green:#6BAF8A; --green-bg:#EEF7F2; --blue:#6A9EC8; --blue-bg:#EEF3F9;
+  --yellow:#E0A93A; --yellow-bg:#FDF5E0; --purple:#9B7EC8; --purple-bg:#F3EEFB;
+  --shadow:0 2px 16px rgba(200,100,80,.10); --shadow-lg:0 8px 32px rgba(200,100,80,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#C4573C 0%,#E8836A 60%,#F5B8A8 100%);padding:24px 28px 20px;position:relative;overflow:hidden;}
+.header::before{content:'✦';position:absolute;right:36px;top:12px;font-size:80px;color:rgba(255,255,255,.1);line-height:1;}
+.header-title{font-family:'Gowun Dodum',serif;font-size:21px;color:#fff;letter-spacing:.04em;}
+.header-sub{color:rgba(255,255,255,.72);font-size:12px;margin-top:3px;}
+.header-stats{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.stat-chip{background:rgba(255,255,255,.2);backdrop-filter:blur(4px);border-radius:20px;padding:4px 13px;font-size:12px;color:#fff;display:flex;align-items:center;gap:4px;}
+.stat-chip span{font-weight:700;font-size:13px;}
+
+/* TOOLBAR */
+.toolbar{padding:11px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(200,100,80,.06);}
+.btn-add{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.btn-add:hover{background:var(--accent-dark);transform:translateY(-1px);}
+.filter-tabs{display:flex;gap:5px;flex-wrap:wrap;}
+.filter-tab{padding:5px 12px;border-radius:20px;font-size:12px;border:1.5px solid var(--border);background:transparent;color:var(--text-soft);cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap;}
+.filter-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500;}
+.filter-tab:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+.search-input{margin-left:auto;padding:7px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;width:170px;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--text-muted);}
+.view-toggle{display:flex;gap:3px;background:var(--surface2);border-radius:8px;padding:3px;}
+.view-btn{padding:5px 9px;border:none;border-radius:5px;font-size:13px;cursor:pointer;background:transparent;transition:all .18s;white-space:nowrap;}
+.view-btn.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+
+/* MAIN */
+.main{padding:18px;}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-items:start;}
+.column{background:var(--surface);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);}
+.column-header{padding:11px 15px;display:flex;align-items:center;justify-content:space-between;}
+.column-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.column-count{background:rgba(255,255,255,.35);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700;}
+.column-body{padding:9px;display:flex;flex-direction:column;gap:7px;min-height:56px;}
+.card{background:var(--bg);border-radius:9px;padding:10px 11px;border:1px solid var(--border);cursor:pointer;transition:all .2s;position:relative;}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--accent-light);}
+.card-name{font-size:13px;font-weight:600;}
+.card-sub{font-size:11px;color:var(--text-soft);margin-top:2px;}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.tag{font-size:10px;padding:2px 6px;border-radius:5px;font-weight:500;}
+.tag-공구{background:#FEF3C7;color:#B45309;} .tag-협찬{background:#EDE9FE;color:#7C3AED;}
+.tag-광고{background:#FCE7F3;color:#9D174D;} .tag-리뷰{background:#DBEAFE;color:#1D4ED8;}
+.tag-기타{background:#F3F4F6;color:#374151;}
+.card-date{font-size:10px;color:var(--text-muted);margin-top:4px;display:flex;align-items:center;gap:3px;}
+.confirmed-badge{position:absolute;top:7px;right:8px;font-size:13px;}
+.empty-col{text-align:center;color:var(--text-muted);font-size:12px;padding:14px 0;}
+
+/* COLUMN COLORS */
+.col-제안후보 .column-header{background:#F3F4F6;} .col-제안후보 .column-title{color:#6B7280;}
+.col-제안예정 .column-header{background:var(--blue-bg);} .col-제안예정 .column-title{color:var(--blue);}
+.col-제안완료 .column-header{background:var(--yellow-bg);} .col-제안완료 .column-title{color:var(--yellow);}
+.col-진행확정 .column-header{background:var(--green-bg);} .col-진행확정 .column-title{color:var(--green);}
+.col-진행중 .column-header{background:#ECFDF5;} .col-진행중 .column-title{color:#059669;}
+.col-완료 .column-header{background:var(--purple-bg);} .col-완료 .column-title{color:var(--purple);}
+.col-보류 .column-header{background:#FEF2F2;} .col-보류 .column-title{color:#EF4444;}
+.s-제안후보{background:#F3F4F6;color:#6B7280;} .s-제안예정{background:var(--blue-bg);color:var(--blue);}
+.s-제안완료{background:var(--yellow-bg);color:var(--yellow);} .s-진행확정{background:var(--green-bg);color:var(--green);}
+.s-진행중{background:#ECFDF5;color:#059669;} .s-완료{background:var(--purple-bg);color:var(--purple);}
+.s-보류{background:#FEF2F2;color:#EF4444;}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border-radius:13px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:680px;}
+thead tr{background:var(--surface2);}
+th{padding:11px 15px;font-size:12px;font-weight:700;color:var(--text-soft);text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:10px 15px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:11px;font-size:11px;font-weight:600;white-space:nowrap;}
+
+/* ═══════════════════════════════
+   CALENDAR — Google Calendar style
+═══════════════════════════════ */
+.cal-wrap{background:var(--surface);border-radius:13px;box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:#fff;flex-wrap:wrap;gap:10px;}
+.cal-header-left{display:flex;align-items:center;gap:10px;}
+.cal-month{font-family:'Gowun Dodum',serif;font-size:20px;color:var(--text);}
+.cal-nav{background:transparent;border:1.5px solid var(--border);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;color:var(--text-soft);transition:all .18s;display:flex;align-items:center;justify-content:center;}
+.cal-nav:hover{border-color:var(--accent);color:var(--accent);}
+.cal-today-btn{padding:5px 14px;border:1.5px solid var(--border);border-radius:20px;background:transparent;font-size:12px;color:var(--text-soft);cursor:pointer;font-family:inherit;transition:all .18s;}
+.cal-today-btn:hover{border-color:var(--accent);color:var(--accent);}
+.cal-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.cal-legend-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-soft);}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* DOW row */
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);}
+.cal-dow{text-align:center;padding:8px 4px;font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.04em;}
+.cal-dow.sun{color:#E8836A;}
+.cal-dow.sat{color:#6A9EC8;}
+
+/* Week rows */
+.cal-weeks{display:flex;flex-direction:column;}
+.cal-week{border-bottom:1px solid var(--border);}
+.cal-week:last-child{border-bottom:none;}
+
+/* Day number strip */
+.cal-day-nums{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-cell-top{
+  padding:6px 5px 3px;
+  border-right:1px solid var(--border);
+  cursor:pointer;
+  min-height:34px;
+  transition:background .12s;
+}
+.cal-cell-top:hover{background:rgba(232,131,106,.05);}
+.cal-cell-top:nth-child(7n){border-right:none;}
+.cal-cell-top.other-month{background:#FAFAFA;}
+.cal-cell-top.today{background:rgba(232,131,106,.06);}
+.cal-day-num{font-size:12px;font-weight:600;color:var(--text-soft);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.cal-day-num.sun-num{color:#E8836A;}
+.cal-day-num.sat-num{color:#6A9EC8;}
+.today-circle{background:var(--accent);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+/* Event bars row */
+.cal-bars-row{position:relative;width:100%;overflow:hidden;}
+.cal-bar{
+  position:absolute;
+  height:18px;
+  display:flex;align-items:center;
+  cursor:pointer;
+  transition:filter .15s;
+  overflow:hidden;
+  min-width:4px;
+}
+.cal-bar:hover{filter:brightness(.9);}
+.bar-text{font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1;}
+.cal-more-bar{
+  position:absolute;height:16px;
+  display:flex;align-items:center;
+  font-size:10px;font-weight:600;color:var(--text-soft);
+  cursor:pointer;padding:0 4px;
+  border-radius:4px;
+  transition:background .12s;
+}
+.cal-more-bar:hover{background:var(--surface2);color:var(--accent);}
+
+/* ══ GOAL PAGE ══ */
+.goal-wrap{display:flex;flex-direction:column;gap:20px;}
+.goal-section{background:var(--surface);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
+.goal-section-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2);}
+.goal-section-title{font-family:'Gowun Dodum',serif;font-size:16px;color:var(--text);display:flex;align-items:center;gap:8px;}
+.goal-section-bd{padding:20px;}
+.goal-year-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.goal-card{background:var(--bg);border-radius:12px;padding:16px;border:1px solid var(--border);position:relative;}
+.goal-card-label{font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.goal-card-values{display:flex;align-items:baseline;gap:6px;margin-bottom:10px;}
+.goal-card-current{font-size:22px;font-weight:700;color:var(--accent-dark);}
+.goal-card-target{font-size:13px;color:var(--text-muted);}
+.goal-progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.goal-progress-fill{height:100%;border-radius:4px;transition:width .6s ease;}
+.goal-pct{font-size:11px;font-weight:700;margin-top:5px;text-align:right;}
+.goal-edit-btn{position:absolute;top:12px;right:12px;background:none;border:none;font-size:14px;cursor:pointer;color:var(--text-muted);opacity:0;transition:opacity .18s;}
+.goal-card:hover .goal-edit-btn{opacity:1;}
+
+/* Monthly table */
+.goal-month-table{width:100%;border-collapse:collapse;}
+.goal-month-table th{font-size:11px;font-weight:700;color:var(--text-soft);padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;background:var(--surface2);}
+.goal-month-table td{font-size:13px;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.goal-month-table tr:last-child td{border-bottom:none;}
+.goal-month-table tr:hover td{background:var(--surface2);}
+.goal-month-table tr.current-month td{background:rgba(232,131,106,.05);}
+.goal-month-bar-wrap{height:6px;background:var(--border);border-radius:3px;overflow:hidden;min-width:80px;}
+.goal-month-bar{height:100%;border-radius:3px;transition:width .4s;}
+.month-edit-btn{background:transparent;border:1.5px solid var(--border);border-radius:7px;padding:3px 10px;font-size:11px;color:var(--text-soft);cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap;}
+.month-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
+.this-month-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;}
+
+/* Schedule summary strip */
+.goal-schedule-strip{display:flex;flex-wrap:wrap;gap:8px;}
+.schedule-chip{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;transition:all .18s;}
+.schedule-chip:hover{border-color:var(--accent);box-shadow:var(--shadow);}
+.schedule-chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.schedule-chip-name{font-weight:600;color:var(--text);}
+.schedule-chip-date{color:var(--text-muted);font-size:11px;}
+
+/* Goal edit modal */
+.goal-modal{background:var(--surface);border-radius:16px;padding:24px;width:100%;max-width:400px;transform:translateY(20px);transition:transform .2s;}
+.modal-overlay.show .goal-modal{transform:translateY(0);}
+
+/* MODAL BASE */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:18px;padding:26px;width:100%;max-width:490px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform .2s;}
+.modal-overlay.show .modal{transform:translateY(0);}
+.modal-title{font-family:'Gowun Dodum',serif;font-size:18px;margin-bottom:18px;}
+.form-group{margin-bottom:13px;}
+.form-label{font-size:12px;font-weight:600;color:var(--text-soft);margin-bottom:5px;display:block;}
+.form-input,.form-select,.form-textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;transition:border-color .2s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-textarea{resize:vertical;min-height:66px;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+.btn-cancel{padding:8px 18px;border-radius:9px;border:1.5px solid var(--border);background:transparent;color:var(--text-soft);font-size:13px;font-family:inherit;cursor:pointer;}
+.btn-save{padding:8px 20px;border-radius:9px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
+.btn-save:hover{background:var(--accent-dark);}
+.btn-delete{padding:8px 14px;border-radius:9px;border:1.5px solid #FCA5A5;background:transparent;color:#EF4444;font-size:12px;font-family:inherit;cursor:pointer;margin-right:auto;}
+
+/* RESULT SECTION */
+.result-divider{border-top:1.5px dashed var(--border);margin:16px 0 13px;}
+.result-heading{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:13px;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.upload-box{border:2px dashed var(--border);border-radius:11px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);position:relative;overflow:hidden;}
+.upload-box:hover{border-color:var(--accent);background:var(--surface2);}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-label{font-size:12px;color:var(--text-soft);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;}
+.upload-label .icon{font-size:24px;}
+.insight-preview{margin-top:9px;border-radius:9px;overflow:hidden;display:none;}
+.insight-preview img{width:100%;max-height:170px;object-fit:contain;border-radius:7px;border:1px solid var(--border);}
+.btn-parse{width:100%;margin-top:7px;padding:8px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s;}
+.btn-parse:hover:not(:disabled){background:var(--accent-dark);}
+.btn-parse:disabled{opacity:.45;cursor:default;}
+.parse-status{font-size:11px;color:var(--text-muted);margin-top:5px;min-height:15px;line-height:1.5;}
+.btn-report{width:100%;padding:10px;background:linear-gradient(135deg,#C4573C,#E8836A);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:4px;transition:opacity .2s;}
+.btn-report:hover{opacity:.88;}
+
+/* REPORT MODAL */
+.report-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;z-index:1200;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.report-overlay.show{opacity:1;pointer-events:all;}
+.report-box{background:#fff;border-radius:18px;width:100%;max-width:660px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(20px);transition:transform .2s;}
+.report-overlay.show .report-box{transform:translateY(0);}
+.report-hd{background:linear-gradient(135deg,#C4573C,#E8836A);padding:20px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.report-hd-brand{font-family:'Gowun Dodum',serif;font-size:17px;color:#fff;}
+.report-hd-sub{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px;}
+.report-hd-btns{display:flex;gap:8px;align-items:center;}
+.btn-pdf{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);color:#fff;padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:none;align-items:center;gap:5px;}
+.btn-close-r{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;}
+.report-bd{padding:22px 26px;overflow-y:auto;flex:1;font-size:13px;color:#2C1810;line-height:1.8;}
+.report-bd h3{font-size:13px;font-weight:700;color:#C4573C;margin:18px 0 6px;padding-bottom:4px;border-bottom:1.5px solid #F0D9D0;}
+.report-bd h3:first-child{margin-top:0;}
+.report-bd p{margin:4px 0 7px;}
+.report-bd ul{padding-left:17px;margin:4px 0 7px;}
+.report-bd li{margin-bottom:3px;}
+.report-bd strong{color:#C4573C;}
+.report-bd .insight-quote{background:#FFF8F5;border-left:3px solid #E8836A;padding:10px 15px;border-radius:0 8px 8px 0;margin:7px 0;}
+
+/* CALENDAR DAY DETAIL POPUP */
+.day-popup{position:fixed;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:16px;min-width:220px;max-width:280px;z-index:2000;opacity:0;pointer-events:none;transition:opacity .15s;border:1px solid var(--border);}
+.day-popup.show{opacity:1;pointer-events:all;}
+.day-popup-title{font-family:'Gowun Dodum',serif;font-size:14px;margin-bottom:10px;color:var(--text);}
+.day-popup-item{padding:7px 9px;border-radius:8px;margin-bottom:5px;cursor:pointer;border:1px solid var(--border);background:var(--bg);transition:all .15s;}
+.day-popup-item:hover{border-color:var(--accent);background:var(--surface2);}
+.day-popup-item-name{font-size:12px;font-weight:600;}
+.day-popup-item-sub{font-size:11px;color:var(--text-soft);margin-top:2px;}
+.day-popup-close{position:absolute;top:10px;right:12px;background:none;border:none;font-size:16px;cursor:pointer;color:var(--text-muted);}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin 1.1s linear infinite;}
+
+@media(max-width:640px){
+  .kanban{grid-template-columns:1fr 1fr;}
+  .result-grid{grid-template-columns:1fr;}
+  .search-input{width:100%;margin-left:0;}
+  .cal-cell{min-height:60px;}
+  .cal-event{display:none;}
+  .cal-more{display:block;}
+}
+
+
+/* ══ AUTH SCREENS ══ */
+.auth-screen{position:fixed;inset:0;background:linear-gradient(135deg,#FFF8F5 0%,#FFF0EA 100%);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.auth-box{background:#fff;border-radius:20px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 8px 40px rgba(200,100,80,.15);border:1px solid var(--border);}
+.auth-logo{font-family:'Gowun Dodum',serif;font-size:26px;color:var(--accent-dark);text-align:center;margin-bottom:6px;}
+.auth-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:28px;}
+.auth-tabs{display:flex;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:24px;}
+.auth-tab{flex:1;padding:8px;border:none;border-radius:8px;font-size:13px;font-family:inherit;font-weight:500;cursor:pointer;background:transparent;color:var(--text-soft);transition:all .18s;}
+.auth-tab.active{background:#fff;color:var(--accent-dark);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.auth-input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;margin-bottom:12px;transition:border-color .2s;}
+.auth-input:focus{border-color:var(--accent);}
+.auth-btn{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#C4573C,#E8836A);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:4px;transition:opacity .2s;}
+.auth-btn:hover{opacity:.88;}
+.auth-btn:disabled{opacity:.5;cursor:default;}
+.auth-msg{font-size:12px;text-align:center;margin-top:10px;min-height:18px;line-height:1.5;}
+.auth-msg.error{color:#EF4444;}
+.auth-msg.success{color:#4CAF82;}
+.auth-link{font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:inherit;}
+
+/* ══ USER BADGE (header) ══ */
+.user-badge{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.user-email{font-size:11px;color:rgba(255,255,255,.8);}
+.user-role-chip{background:rgba(255,255,255,.25);border-radius:20px;padding:2px 9px;font-size:10px;font-weight:700;color:#fff;}
+.btn-logout{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:4px 12px;font-size:11px;font-family:inherit;cursor:pointer;transition:background .18s;}
+.btn-logout:hover{background:rgba(255,255,255,.3);}
+.btn-admin{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:4px 12px;font-size:11px;font-family:inherit;cursor:pointer;margin-right:4px;transition:background .18s;}
+.btn-admin:hover{background:rgba(255,255,255,.3);}
+
+/* ══ ADMIN MODAL ══ */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.admin-overlay.show{opacity:1;pointer-events:all;}
+.admin-box{background:#fff;border-radius:18px;width:100%;max-width:680px;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(20px);transition:transform .2s;}
+.admin-overlay.show .admin-box{transform:translateY(0);}
+.admin-hd{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.admin-hd-title{font-family:'Gowun Dodum',serif;font-size:17px;color:#fff;}
+.admin-hd-sub{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px;}
+.admin-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:15px;}
+.admin-bd{padding:22px 26px;overflow-y:auto;flex:1;}
+.admin-section{margin-bottom:24px;}
+.admin-section-title{font-size:12px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.admin-user-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--border);margin-bottom:8px;}
+.admin-user-email{font-size:13px;font-weight:500;flex:1;}
+.admin-user-date{font-size:11px;color:var(--text-muted);}
+.admin-role-select{padding:5px 10px;border-radius:7px;border:1.5px solid var(--border);font-size:12px;font-family:inherit;background:var(--bg);color:var(--text);cursor:pointer;outline:none;}
+.admin-role-select:focus{border-color:var(--accent);}
+.btn-admin-action{padding:5px 12px;border-radius:7px;border:none;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;transition:opacity .18s;}
+.btn-admin-action:hover{opacity:.8;}
+.btn-kick{background:#FEE2E2;color:#EF4444;}
+.admin-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.admin-stat-card{background:var(--bg);border-radius:10px;padding:14px;border:1px solid var(--border);text-align:center;}
+.admin-stat-num{font-size:22px;font-weight:700;color:var(--accent-dark);}
+.admin-stat-label{font-size:11px;color:var(--text-muted);margin-top:3px;}
+.admin-empty{text-align:center;color:var(--text-muted);font-size:13px;padding:24px;}
+
+</style>
+</head>
+<body>
+
+
+<!-- ══ AUTH SCREEN ══ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo">⭐ 샛별맘</div>
+    <div class="auth-sub">협업 브랜드 관리 시스템</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">로그인</button>
+      <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">회원가입</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="formLogin">
+      <input class="auth-input" id="loginEmail" type="email" placeholder="이메일" autocomplete="email">
+      <input class="auth-input" id="loginPw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="auth-btn" id="btnLogin" onclick="doLogin()">로그인</button>
+      <div class="auth-msg" id="loginMsg"></div>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="auth-link" onclick="showReset()">비밀번호를 잊으셨나요?</button>
+      </div>
+    </div>
+    <!-- SIGNUP -->
+    <div id="formSignup" style="display:none">
+      <input class="auth-input" id="signupEmail" type="email" placeholder="이메일" autocomplete="email">
+      <input class="auth-input" id="signupPw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
+      <input class="auth-input" id="signupPw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignup()">
+      <button class="auth-btn" id="btnSignup" onclick="doSignup()">회원가입</button>
+      <div class="auth-msg" id="signupMsg"></div>
+    </div>
+    <!-- RESET -->
+    <div id="formReset" style="display:none">
+      <div style="font-size:13px;color:var(--text-soft);margin-bottom:12px;">가입한 이메일을 입력하면 재설정 링크를 보내드려요.</div>
+      <input class="auth-input" id="resetEmail" type="email" placeholder="이메일">
+      <button class="auth-btn" onclick="doReset()">재설정 링크 발송</button>
+      <div class="auth-msg" id="resetMsg"></div>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="auth-link" onclick="switchTab('login')">← 로그인으로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN MODAL ══ -->
+<div class="admin-overlay" id="adminOverlay" onclick="closeAdmin(event)">
+  <div class="admin-box">
+    <div class="admin-hd">
+      <div>
+        <div class="admin-hd-title">🛡 Admin 대시보드</div>
+        <div class="admin-hd-sub">샛별맘 협업 관리 시스템</div>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-bd" id="adminBd">
+      <div class="admin-empty">불러오는 중…</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- HEADER -->
+<div id="appContent" style="display:none">
+<div class="header">
+  <div class="header-title">⭐ 샛별맘 협업 브랜드 관리</div>
+  <div class="header-sub">공동구매 · 협찬 · 광고 · 브랜드 협업 트래커</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div class="header-stats" id="headerStats"></div>
+    <div class="user-badge" id="userBadge" style="display:none">
+      <span class="user-email" id="userEmailDisplay"></span>
+      <span class="user-role-chip" id="userRoleChip">user</span>
+      <button class="btn-admin" id="btnAdminPanel" onclick="openAdmin()" style="display:none">🛡 Admin</button>
+      <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="btn-add" onclick="openModal()">＋ 브랜드 추가</button>
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="전체" onclick="setFilter(this)">전체</button>
+    <button class="filter-tab" data-filter="제안후보" onclick="setFilter(this)">제안후보</button>
+    <button class="filter-tab" data-filter="제안예정" onclick="setFilter(this)">제안예정</button>
+    <button class="filter-tab" data-filter="제안완료" onclick="setFilter(this)">제안완료</button>
+    <button class="filter-tab" data-filter="진행확정" onclick="setFilter(this)">진행확정</button>
+    <button class="filter-tab" data-filter="완료" onclick="setFilter(this)">완료</button>
+    <button class="filter-tab" data-filter="보류" onclick="setFilter(this)">보류</button>
+  </div>
+  <input class="search-input" type="text" placeholder="🔍 브랜드 검색..." oninput="setSearch(this.value)">
+  <div class="view-toggle">
+    <button class="view-btn active" id="btnKanban" onclick="setView('kanban')">📋 칸반</button>
+    <button class="view-btn" id="btnTable" onclick="setView('table')">≡ 목록</button>
+    <button class="view-btn" id="btnCal" onclick="setView('cal')">📅 캘린더</button>
+    <button class="view-btn" id="btnGoal" onclick="setView('goal')">🎯 목표</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="kanban" id="kanbanView"></div>
+  <div class="table-wrap" id="tableView" style="display:none"></div>
+  <div id="calView" style="display:none"></div>
+  <div id="goalView" style="display:none"></div>
+</div>
+
+<!-- DAY POPUP -->
+<div class="day-popup" id="dayPopup">
+  <button class="day-popup-close" onclick="closeDayPopup()">✕</button>
+  <div class="day-popup-title" id="dayPopupTitle"></div>
+  <div id="dayPopupItems"></div>
+</div>
+
+</div><!-- /appContent -->
+
+<!-- ══ EDIT MODAL ══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">✨ 브랜드 추가</div>
+    <div class="form-group">
+      <label class="form-label">브랜드 / 제품명</label>
+      <input class="form-input" id="f_name" placeholder="예) 봄달 블랭킷">
+    </div>
+    <div class="form-group">
+      <label class="form-label">협업 종류</label>
+      <select class="form-select" id="f_type">
+        <option value="">선택</option>
+        <option value="공구">공구 (공동구매)</option>
+        <option value="협찬">협찬</option>
+        <option value="광고">광고</option>
+        <option value="리뷰">리뷰</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">진행 상태</label>
+      <select class="form-select" id="f_status" onchange="toggleResultSection()">
+        <option value="제안후보">제안후보 (리스트업)</option>
+        <option value="제안예정">제안예정</option>
+        <option value="제안완료">제안완료</option>
+        <option value="진행확정">진행확정</option>
+        <option value="진행중">진행중</option>
+        <option value="완료">완료</option>
+        <option value="보류">보류</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">진행 일정 📅</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">시작일</div>
+          <input class="form-input" id="f_date_start" type="date">
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-mu
+
+/* ── CONSTANTS ── */
+const STATUS_LIST  = ['제안후보','제안예정','제안완료','진행확정','진행중','완료','보류'];
+const STATUS_ICONS = {제안후보:'📋',제안예정:'🔵',제안완료:'🟡',진행확정:'✅',진행중:'🚀',완료:'🎉',보류:'⏸'};
+const CAL_STATUSES = ['진행확정','진행중','제안예정','제안완료','완료']; // 캘린더에 표시할 상태
+
+const SEED = [
+  {id:1,  name:'제이디홈드레싱 전면책장',              type:'공구', status:'제안후보', date:'', memo:'책장'},
+  {id:2,  name:'꼬메모이',                             type:'공구', status:'제안후보', date:'', memo:''},
+  {id:3,  name:'일랑스튜디오 답례품',                  type:'공구', status:'제안후보', date:'', memo:'답례품'},
+  {id:4,  name:'봄달',                                 type:'공구', status:'진행확정', date:'2025-04-27', memo:'4월 27일 진행 확정'},
+  {id:5,  name:'해피프린스 요루 턱받이',               type:'공구', status:'제안후보', date:'', memo:'턱받이'},
+  {id:6,  name:'라무르',                               type:'공구', status:'제안후보', date:'', memo:''},
+  {id:7,  name:'제로마일아트 네임스티커',              type:'공구', status:'제안후보', date:'', memo:'네임스티커'},
+  {id:8,  name:'탁가온 이유식기',                      type:'공구', status:'제안후보', date:'', memo:'이유식기'},
+  {id:9,  name:'로코유 이유식기',                      type:'공구', status:'제안후보', date:'', memo:'이유식기'},
+  {id:10, name:'봄달 블랭킷',                          type:'공구', status:'제안후보', date:'', memo:'블랭킷'},
+  {id:11, name:'아가드',                               type:'공구', status:'제안후보', date:'', memo:''},
+  {id:12, name:'리틀피기',                             type:'공구', status:'제안후보', date:'', memo:''},
+  {id:13, name:'리틀티니',                             type:'공구', status:'제안후보', date:'', memo:'실외복'},
+  {id:14, name:'더맨디',                               type:'광고', status:'제안완료', date:'', memo:''},
+  {id:15, name:'피카부',                               type:'공구', status:'제안후보', date:'', memo:''},
+  {id:16, name:'리틀콩',                               type:'공구', status:'제안후보', date:'', memo:''},
+  {id:17, name:'페흐도도 베베',                        type:'공구', status:'제안후보', date:'', memo:''},
+  {id:18, name:'바맘 이유식',                          type:'공구', status:'제안후보', date:'', memo:'배도라지즙 공구'},
+  {id:19, name:'하뚱 인지책',                          type:'공구', status:'제안후보', date:'', memo:'인지책'},
+  {id:20, name:'어스본 사운드북',                      type:'공구', status:'제안후보', date:'', memo:'사운드북'},
+  {id:21, name:'보림출판사 보드북',                    type:'공구', status:'제안후보', date:'', memo:'보드북'},
+  {id:22, name:'키즈엠 보드북',                        type:'공구', status:'제안후보', date:'', memo:'보드북'},
+  {id:23, name:'몬테소리 비지북',                      type:'공구', status:'제안후보', date:'', memo:'비지북'},
+  {id:24, name:'바바북스',                             type:'공구', status:'제안후보', date:'', memo:''},
+  {id:25, name:'블루래빗',                             type:'공구', status:'제안후보', date:'', memo:''},
+  {id:26, name:'사가 트립트랩 뉴본/베이비세트 커버',  type:'공구', status:'제안후보', date:'', memo:'트립트랩 커버'},
+  {id:27, name:'마이베이비북',                         type:'공구', status:'제안후보', date:'', memo:''},
+  {id:28, name:'원스윗컬렉션',                         type:'공구', status:'제안후보', date:'', memo:''},
+  {id:29, name:'푸드캐처 캐치',                        type:'공구', status:'제안후보', date:'', memo:'@catchy_kr'},
+  {id:30, name:'맘노코',                               type:'공구', status:'제안후보', date:'', memo:'유아차 프리미엄 커버 / 레인커버'},
+  {id:31, name:'닥터노아',                             type:'공구', status:'제안후보', date:'', memo:'아기 칫솔 치약'},
+  {id:32, name:'피카비',                               type:'공구', status:'제안후보', date:'', memo:'발달 맞춤 놀이'},
+  {id:33, name:'누비타 or 코지엘',                     type:'공구', status:'제안후보', date:'', memo:'휴대용 이유식 포트'},
+  {id:34, name:'아리아띠 자석퍼즐',                   type:'공구', status:'제안후보', date:'', memo:'자석퍼즐'},
+];
+
+/* ── STATE ── */
+let brands=[], filterStatus='전체', searchQ='', currentView='kanban', editingId=null;
+let calYear, calMonth; // calendar state
+
+/* ── STORAGE ── */
+function load(){
+  try{
+    const s=localStorage.getItem('saetbyeol_v3');
+    brands=s?JSON.parse(s):SEED;
+    // migrate legacy b.date → b.dateStart
+    brands=brands.map(function(b){
+      if(b.date && !b.dateStart){
+        var migrated=Object.assign({},b,{dateStart:b.date});
+        delete migrated.date;
+        return migrated;
+      }
+      return b;
+    });
+  }catch(e){ brands=SEED; }
+}
+function save(){ try{ localStorage.setItem('saetbyeol_v3',JSON.stringify(brands)); }catch(e){} }
+function nextId(){ return brands.length?Math.max(...brands.map(b=>b.id))+1:1; }
+
+/* ── FILTER / VIEW ── */
+function filtered(){
+  return brands.filter(b=>{
+    const ms=filterStatus==='전체'||b.status===filterStatus;
+    const q=searchQ.toLowerCase();
+    const mq=!q||b.name.toLowerCase().includes(q)||(b.memo||'').toLowerCase().includes(q);
+    return ms&&mq;
+  });
+}
+function setFilter(el){
+  filterStatus=el.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); render();
+}
+function setSearch(v){ searchQ=v; render(); }
+function setView(v){
+  currentView=v;
+  document.getElementById('kanbanView').style.display=v==='kanban'?'grid':'none';
+  document.getElementById('tableView').style.display=v==='table'?'block':'none';
+  document.getElementById('calView').style.display=v==='cal'?'block':'none';
+  document.getElementById('goalView').style.display=v==='goal'?'block':'none';
+  ['Kanban','Table','Cal','Goal'].forEach(n=>{
+    document.getElementById('btn'+n).classList.toggle('active', v===n.toLowerCase());
+  });
+  // Hide filter tabs & search when on calendar or goal view
+  const showFilters = (v==='kanban'||v==='table');
+  const filterEl = document.getElementById('filterTabsWrap');
+  const searchEl = document.getElementById('searchWrap');
+  if(filterEl) filterEl.style.display = showFilters ? 'flex' : 'none';
+  if(searchEl) searchEl.style.display = showFilters ? 'block' : 'none';
+  render();
+}
+
+/* ── RENDER ── */
+function render(){
+  renderStats();
+  if(currentView==='kanban') renderKanban();
+  else if(currentView==='table') renderTable();
+  else if(currentView==='cal') renderCal();
+  else if(currentView==='goal') renderGoal();
+}
+
+function renderStats(){
+  const c=brands.filter(b=>b.status==='진행확정'||b.status==='진행중').length;
+  const p=brands.filter(b=>b.status==='제안완료').length;
+  const d=brands.filter(b=>b.status==='완료').length;
+  const withDate=brands.filter(b=>b.dateStart||b.date).length;
+  document.getElementById('headerStats').innerHTML=`
+    <div class="stat-chip">전체 <span>${brands.length}</span>개</div>
+    <div class="stat-chip">✅ 진행 <span>${c}</span></div>
+    <div class="stat-chip">🟡 제안완료 <span>${p}</span></div>
+    <div class="stat-chip">🎉 완료 <span>${d}</span></div>
+    <div class="stat-chip">📅 일정등록 <span>${withDate}</span></div>`;
+}
+
+function statusBadge(s){ return `<span class="status-badge s-${s}">${STATUS_ICONS[s]||''} ${s}</span>`; }
+function tagHtml(t){ return t?`<span class="tag tag-${t}">${t}</span>`:''; }
+function dateStr(b){
+  // accepts brand object or plain string
+  var s = typeof b==='object' ? (b.dateStart||b.date||'') : b;
+  var e = typeof b==='object' ? (b.dateEnd||'') : '';
+  if(!s) return '';
+  function fmt(d){ var dt=new Date(d+'T00:00:00'); return (dt.getMonth()+1)+'월 '+dt.getDate()+'일'; }
+  return e && e!==s ? fmt(s)+' ~ '+fmt(e) : fmt(s);
+}
+function resultChips(b){
+  if(!b.result||b.status!=='완료') return '';
+  const r=b.result, c=[];
+  if(r.views)  c.push(`👁 ${Number(r.views).toLocaleString()}`);
+  if(r.saves)  c.push(`🔖 ${Number(r.saves).toLocaleString()}`);
+  if(r.likes)  c.push(`❤️ ${Number(r.likes).toLocaleString()}`);
+  if(r.revenue)c.push(`💰 ${r.revenue}`);
+  const rm={yes:'✅ 재협업 긍정',maybe:'🤔 검토중',no:'❌ 재협업 없음'};
+  if(r.repeat) c.push(rm[r.repeat]||'');
+  return c.length?`<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;">${c.map(x=>`<span style="font-size:10px;background:var(--purple-bg);color:var(--purple);padding:2px 5px;border-radius:4px;">${x}</span>`).join('')}</div>`:'';
+}
+
+// Track collapsed columns
+const collapsedCols = new Set();
+
+function toggleCol(status){
+  if(collapsedCols.has(status)) collapsedCols.delete(status);
+  else collapsedCols.add(status);
+  renderKanban();
+}
+
+function renderKanban(){
+  const data=filtered(), el=document.getElementById('kanbanView');
+  let html='';
+  STATUS_LIST.forEach(status=>{
+    const items=data.filter(b=>b.status===status);
+    const collapsed = collapsedCols.has(status);
+    // Default: collapse 제안후보 if it has many items and not explicitly opened
+    const isLong = status==='제안후보' && items.length>8;
+    const isCollapsed = collapsed || (isLong && !collapsedCols.has('__open_'+status));
+    // But if user explicitly toggled open, respect that
+    const actuallyCollapsed = collapsedCols.has(status) ? true
+      : collapsedCols.has('__open_'+status) ? false
+      : (status==='제안후보' && items.length>8);
+
+    const chevron = actuallyCollapsed ? '›' : '‹';
+    html+=`<div class="column col-${status}">
+      <div class="column-header" style="cursor:pointer" onclick="toggleCol('${status}')">
+        <div class="column-title">${STATUS_ICONS[status]} ${status}<span class="column-count">${items.length}</span></div>
+        <span style="font-size:16px;color:inherit;opacity:.6;transition:transform .2s;${actuallyCollapsed?'transform:rotate(0deg)':'transform:rotate(90deg)'}">${actuallyCollapsed?'▼':'▲'}</span>
+      </div>`;
+    if(!actuallyCollapsed){
+      html+=`<div class="column-body">`;
+      if(!items.length) html+=`<div class="empty-col">—</div>`;
+      items.forEach(b=>{
+        html+=`<div class="card" onclick="event.stopPropagation();openModal(${b.id})">
+          ${b.status==='진행확정'?'<span class="confirmed-badge">✅</span>':''}
+          <div class="card-name">${b.name}</div>
+          ${b.memo?`<div class="card-sub">${b.memo}</div>`:''}
+          <div class="card-tags">${tagHtml(b.type)}</div>
+          ${(b.dateStart||b.date)?`<div class="card-date">📅 ${dateStr(b)}</div>`:''}
+          ${resultChips(b)}
+        </div>`;
+      });
+      html+=`</div>`;
+    } else {
+      html+=`<div style="padding:8px 12px 10px;font-size:11px;color:var(--text-muted);text-align:center;">클릭해서 ${items.length}개 펼치기</div>`;
+    }
+    html+=`</div>`;
+  });
+  el.innerHTML=html;
+}
+
+function renderTable(){
+  const data=filtered();
+  const rows=data.map(b=>`<tr onclick="openModal(${b.id})" style="cursor:pointer">
+    <td><strong>${b.name}</strong></td>
+    <td>${tagHtml(b.type)}</td>
+    <td>${statusBadge(b.status)}</td>
+    <td style="color:var(--text-soft);font-size:12px">${(b.dateStart||b.date)?dateStr(b):'—'}</td>
+    <td style="color:var(--text-soft);font-size:12px">${b.memo||'—'}</td>
+  </tr>`).join('');
+  document.getElementById('tableView').innerHTML=`
+    <table><thead><tr><th>브랜드/제품</th><th>협업 종류</th><th>상태</th><th>일정</th><th>메모</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">결과 없음</td></tr>'}</tbody></table>`;
+}
+
+/* ══════════════════════════════
+   CALENDAR
+══════════════════════════════ */
+function renderCal(){
+  const today=new Date();
+  if(calYear===undefined){ calYear=today.getFullYear(); calMonth=today.getMonth(); }
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function toDs(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseDs(ds){ var p=ds.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+  function brandStart(b){ return b.dateStart||b.date||''; }
+  function brandEnd(b){ var s=brandStart(b); return (b.dateEnd&&b.dateEnd>=s)?b.dateEnd:s; }
+
+  const todayStr=toDs(today);
+  const firstDay=new Date(calYear,calMonth,1);
+  const lastDay=new Date(calYear,calMonth+1,0);
+  const startDow=firstDay.getDay(); // 0=Sun
+  const totalCells=Math.ceil((startDow+lastDay.getDate())/7)*7;
+  const totalWeeks=totalCells/7;
+
+  // --- Build week rows: each week is an array of 7 date-strings ---
+  var weeks=[];
+  for(var w=0;w<totalWeeks;w++){
+    var week=[];
+    for(var d=0;d<7;d++){
+      var offset=w*7+d-startDow;
+      var dt=new Date(calYear,calMonth,1+offset);
+      week.push(toDs(dt));
+    }
+    weeks.push(week);
+  }
+
+  // --- For each brand with dates, compute layout rows per week ---
+  // Each event spans [startDs..endDs]. We lay them out in horizontal lanes.
+  var eventsWithDates=brands.filter(function(b){ return !!(b.dateStart||b.date); });
+
+  // Layout: for each week, figure out which events appear and their column span
+  // Returns array of {b, colStart(0-6), colEnd(0-6), isStart, isEnd} per week
+  function getWeekEvents(weekDays){
+    var wStart=weekDays[0], wEnd=weekDays[6];
+    var result=[];
+    eventsWithDates.forEach(function(b){
+      var bs=brandStart(b), be=brandEnd(b);
+      if(bs>wEnd||be<wStart) return; // no overlap
+      var colStart=Math.max(0, weekDays.indexOf(bs));
+      if(colStart<0) colStart=0;
+      var colEnd=6;
+      for(var i=6;i>=0;i--){ if(weekDays[i]<=be){ colEnd=i; break; } }
+      result.push({b:b, colStart:colStart, colEnd:colEnd,
+        isStart:bs>=wStart, isEnd:be<=wEnd});
+    });
+    return result;
+  }
+
+  // Assign lane index to avoid overlap within a week
+  function assignLanes(evs){
+    var lanes=[];
+    evs.forEach(function(ev){
+      var placed=false;
+      for(var li=0;li<lanes.length;li++){
+        var conflict=lanes[li].some(function(other){
+          return !(other.colEnd<ev.colStart||other.colStart>ev.colEnd);
+        });
+        if(!conflict){ ev.lane=li; lanes[li].push(ev); placed=true; break; }
+      }
+      if(!placed){ ev.lane=lanes.length; lanes.push([ev]); }
+    });
+    return lanes.length;
+  }
+
+  var monthNames=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  var dowNames=[['일','sun'],['월',''],['화',''],['수',''],['목',''],['금',''],['토','sat']];
+
+  var PILL_COLORS={
+    '진행확정':'#4CAF82','진행중':'#34A853','제안예정':'#4A90D9',
+    '제안완료':'#F5A623','완료':'#9B7EC8','보류':'#9E9E9E','제안후보':'#B0BEC5'
+  };
+  var MAX_LANES=3; // max event rows per week cell before hiding
+
+  // Build grid: one big table-like div
+  var dowRow=dowNames.map(function(dn){
+    return '<div class="cal-dow '+dn[1]+'">'+dn[0]+'</div>';
+  }).join('');
+
+  var weeksHtml='';
+  weeks.forEach(function(weekDays, wi){
+    var weekEvs=getWeekEvents(weekDays);
+    var laneCount=assignLanes(weekEvs);
+
+    // day number row
+    var dayNums='';
+    weekDays.forEach(function(ds,di){
+      var dt=parseDs(ds);
+      var isOther=dt.getMonth()!==calMonth;
+      var isToday=ds===todayStr;
+      var dow=dt.getDay();
+      var cls='cal-cell-top'+(isOther?' other-month':'')+(isToday?' today':'');
+      var numCls='cal-day-num'+(dow===0?' sun-num':'')+(dow===6?' sat-num':'');
+      dayNums+='<div class="'+cls+'" data-ds="'+ds+'" data-di="'+di+'">'
+               +'<div class="'+numCls+'">'+(isToday?'<span class="today-circle">'+dt.getDate()+'</span>':dt.getDate())+'</div>'
+               +'</div>';
+    });
+
+    // event bars row — absolute-positioned inside a relative container
+    var barsHtml='';
+    // Sort by duration desc so longer events get top lanes
+    weekEvs.sort(function(a,b_){ return (b_.colEnd-b_.colStart)-(a.colEnd-a.colStart); });
+    assignLanes(weekEvs); // re-assign after sort
+
+    weekEvs.forEach(function(ev){
+      if(ev.lane>=MAX_LANES) return;
+      var b=ev.b;
+      var col=PILL_COLORS[b.status]||'#9E9E9E';
+      var span=ev.colEnd-ev.colStart+1;
+      // width: span columns minus small gap
+      var borderRadius=(ev.isStart?'5px':'0')+' '+(ev.isEnd?'5px':'0')+' '+(ev.isEnd?'5px':'0')+' '+(ev.isStart?'5px':'0');
+      var paddingLeft=ev.isStart?'7px':'3px';
+      var icon=STATUS_ICONS[b.status]||'';
+      var topPx=ev.lane*22; // 22px per lane
+      // left/width in percent of 7 cols
+      var leftPct=(ev.colStart/7*100).toFixed(3)+'%';
+      var widthPct=(span/7*100).toFixed(3)+'%';
+      var nameText=ev.isStart?(icon+' '+b.name):b.name;
+      barsHtml+='<div class="cal-bar" data-id="'+b.id+'" '
+        +'style="'
+        +'left:calc('+leftPct+' + '+(ev.isStart?'2px':'0px')+');'
+        +'width:calc('+widthPct+' - '+(ev.isStart?'4px':ev.isEnd?'2px':'0px')+');'
+        +'top:'+topPx+'px;'
+        +'background:'+col+';'
+        +'border-radius:'+borderRadius+';'
+        +'padding-left:'+paddingLeft+';'
+        +'" title="'+b.name+'">'
+        +'<span class="bar-text">'+nameText+'</span>'
+        +'</div>';
+    });
+
+    // count hidden events per day for "+N더" indicators
+    var hiddenPerDay=[0,0,0,0,0,0,0];
+    weekEvs.forEach(function(ev){
+      if(ev.lane>=MAX_LANES){
+        for(var di=ev.colStart;di<=ev.colEnd;di++) hiddenPerDay[di]++;
+      }
+    });
+    var moreHtml='';
+    hiddenPerDay.forEach(function(cnt,di){
+      if(cnt>0){
+        var leftPct=(di/7*100).toFixed(2)+'%';
+        moreHtml+='<div class="cal-more-bar" data-ds="'+weekDays[di]+'" '
+          +'style="left:calc('+leftPct+' + 2px);width:calc('+(1/7*100).toFixed(2)+'% - 4px);'
+          +'top:'+(MAX_LANES*22)+'px;">+'+cnt+'</div>';
+      }
+    });
+
+    var evRowHeight=Math.min(laneCount,MAX_LANES)*22+4;
+    if(moreHtml) evRowHeight+=18;
+
+    weeksHtml+=
+      '<div class="cal-week" data-wi="'+wi+'">'
+      +'<div class="cal-day-nums">'+dayNums+'</div>'
+      +'<div class="cal-bars-row" style="height:'+(evRowHeight||4)+'px;">'
+      +barsHtml+moreHtml
+      +'</div>'
+      +'</div>';
+  });
+
+  var LEGEND=[
+    {s:'진행확정',c:'#4CAF82'},{s:'진행중',c:'#34A853'},{s:'제안예정',c:'#4A90D9'},
+    {s:'제안완료',c:'#F5A623'},{s:'완료',c:'#9B7EC8'},{s:'보류',c:'#9E9E9E'}
+  ];
+  var legendHtml=LEGEND.map(function(l){
+    return '<div class="cal-legend-item"><div class="cal-legend-dot" style="background:'+l.c+'"></div>'+l.s+'</div>';
+  }).join('');
+
+  document.getElementById('calView').innerHTML=
+    '<div class="cal-wrap" id="calGrid">'
+   +'<div class="cal-header">'
+   +'<div class="cal-header-left">'
+   +'<button class="cal-nav" onclick="moveCal(-1)">&#8249;</button>'
+   +'<div class="cal-month">'+calYear+'년 '+monthNames[calMonth]+'</div>'
+   +'<button class="cal-nav" onclick="moveCal(1)">&#8250;</button>'
+   +'<button class="cal-today-btn" onclick="goToday()">오늘</button>'
+   +'</div>'
+   +'<div class="cal-legend">'+legendHtml+'</div>'
+   +'</div>'
+   +'<div class="cal-dow-row">'+dowRow+'</div>'
+   +'<div class="cal-weeks">'+weeksHtml+'</div>'
+   +'</div>';
+
+  // Delegated click handler
+  document.getElementById('calGrid').addEventListener('click', function(e){
+    var bar=e.target.closest('.cal-bar');
+    if(bar){ var bid=Number(bar.dataset.id); if(bid) openModal(bid); return; }
+    var more=e.target.closest('.cal-more-bar');
+    if(more){ showDayPopup(more.dataset.ds,e); return; }
+    var top=e.target.closest('.cal-cell-top');
+    if(top){
+      var ds=top.dataset.ds;
+      var evs=brands.filter(function(b){
+        var bs=b.dateStart||b.date||''; if(!bs) return false; var be=(b.dateEnd&&b.dateEnd>=bs)?b.dateEnd:bs;
+        return bs && bs<=ds && be>=ds;
+      });
+      if(evs.length===1) openModal(evs[0].id);
+      else if(evs.length>1) showDayPopup(ds,e);
+      else openModalOnDate(ds);
+    }
+  });
+}
+function moveCal(dir){
+  calMonth+=dir;
+  if(calMonth<0){ calMonth=11; calYear--; }
+  if(calMonth>11){ calMonth=0; calYear++; }
+  renderCal();
+}
+function goToday(){
+  const t=new Date(); calYear=t.getFullYear(); calMonth=t.getMonth(); renderCal();
+}
+
+/* ── DAY POPUP ── */
+function showDayPopup(ds, e){
+  function brandStart(b){ return b.dateStart||b.date||''; }
+  function brandEnd(b){ var s=brandStart(b); return (b.dateEnd&&b.dateEnd>=s)?b.dateEnd:s; }
+  const evs=brands.filter(b=>brandStart(b)<=ds && brandEnd(b)>=ds);
+  if(!evs.length) return;
+  const [y,m,d]=ds.split('-');
+  document.getElementById('dayPopupTitle').textContent=`${parseInt(m)}월 ${parseInt(d)}일 일정`;
+  document.getElementById('dayPopupItems').innerHTML=evs.map(b=>`
+    <div class="day-popup-item" onclick="closeDayPopup();openModal(${b.id})">
+      <div class="day-popup-item-name">${STATUS_ICONS[b.status]||''} ${b.name}</div>
+      <div class="day-popup-item-sub">${b.type||''} ${b.memo?'· '+b.memo:''}</div>
+    </div>`).join('');
+  const popup=document.getElementById('dayPopup');
+  popup.classList.add('show');
+  // position near click
+  const x=Math.min(e.clientX, window.innerWidth-300);
+  const y2=Math.min(e.clientY+8, window.innerHeight-200);
+  popup.style.left=x+'px'; popup.style.top=y2+'px';
+  setTimeout(()=>document.addEventListener('click',closeDayPopupOutside),10);
+}
+function closeDayPopup(){ document.getElementById('dayPopup').classList.remove('show'); document.removeEventListener('click',closeDayPopupOutside); }
+function closeDayPopupOutside(e){ if(!document.getElementById('dayPopup').contains(e.target)) closeDayPopup(); }
+function openModalOnDate(ds){
+  openModal(null);
+  setTimeout(()=>{ document.getElementById('f_date_start').value=ds; },10);
+}
+
+/* ── MODAL ── */
+function toggleResultSection(){
+  document.getElementById('resultSection').style.display=document.getElementById('f_status').value==='완료'?'block':'none';
+}
+function openModal(id){
+  editingId=id||null;
+  const b=id?brands.find(x=>x.id===id):null;
+  document.getElementById('modalTitle').textContent=b?'✏️ 브랜드 편집':'✨ 브랜드 추가';
+  document.getElementById('f_name').value   =b?b.name:'';
+  document.getElementById('f_type').value   =b?b.type||'':'';
+  document.getElementById('f_status').value =b?b.status:'제안후보';
+  document.getElementById('f_date_start').value = b?(b.dateStart||b.date||''):'';
+  document.getElementById('f_date_end').value   = b?(b.dateEnd||''):'';
+  document.getElementById('f_memo').value   =b?b.memo||'':'';
+  const r=b&&b.result?b.result:{};
+  document.getElementById('r_views').value   =r.views||'';
+  document.getElementById('r_saves').value   =r.saves||'';
+  document.getElementById('r_likes').value   =r.likes||'';
+  document.getElementById('r_comments').value=r.comments||'';
+  document.getElementById('r_revenue').value =r.revenue||'';
+  document.getElementById('r_units').value   =r.units||'';
+  document.getElementById('r_repeat').value  =r.repeat||'';
+  document.getElementById('r_review').value  =r.review||'';
+
+  document.getElementById('btnDelete').style.display=b?'block':'none';
+  toggleResultSection();
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modalOverlay')){
+    document.getElementById('modalOverlay').classList.remove('show'); editingId=null;
+  }
+}
+function saveBrand(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){ alert('브랜드명을 입력해주세요!'); return; }
+  const status=document.getElementById('f_status').value;
+  const data={name,type:document.getElementById('f_type').value,status,
+    dateStart:document.getElementById('f_date_start').value,
+    dateEnd:document.getElementById('f_date_end').value,
+    memo:document.getElementById('f_memo').value.trim()};
+  if(status==='완료'){
+    data.result={
+      views:   document.getElementById('r_views').value,
+      saves:   document.getElementById('r_saves').value,
+      likes:   document.getElementById('r_likes').value,
+      comments:document.getElementById('r_comments').value,
+      revenue: document.getElementById('r_revenue').value,
+      units:   document.getElementById('r_units').value,
+      repeat:  document.getElementById('r_repeat').value,
+      review:  document.getElementById('r_review').value.trim(),
+    };
+  }
+  if(editingId){ const i=brands.findIndex(b=>b.id===editingId); if(i>-1) brands[i]={...brands[i],...data}; }
+  else brands.push({id:nextId(),...data});
+  save(); render();
+  document.getElementById('modalOverlay').classList.remove('show'); editingId=null;
+}
+function deleteBrand(){
+  if(!editingId) return;
+  if(!confirm('이 브랜드를 삭제할까요?')) return;
+  brands=brands.filter(b=>b.id!==editingId);
+  save(); render();
+  document.getElementById('modalOverlay').classList.remove('show'); editingId=null;
+}
+
+
+/* ── REPORT ── */
+function generateReport(){
+  const name     = document.getElementById('f_name').value.trim();
+  const type     = document.getElementById('f_type').value;
+  const dateStart= document.getElementById('f_date_start').value;
+  const dateEnd  = document.getElementById('f_date_end').value;
+  const memo     = document.getElementById('f_memo').value.trim();
+  const views    = document.getElementById('r_views').value;
+  const saves    = document.getElementById('r_saves').value;
+  const likes    = document.getElementById('r_likes').value;
+  const comments = document.getElementById('r_comments').value;
+  const revenue  = document.getElementById('r_revenue').value;
+  const units    = document.getElementById('r_units').value;
+  const repeat   = document.getElementById('r_repeat').value;
+  const review   = document.getElementById('r_review').value.trim();
+
+  const repeatLabel = {yes:'재협업 의향 있음', maybe:'재협업 검토 중', no:'재협업 의향 없음'}[repeat] || '미정';
+  const vn=Number(views), sn=Number(saves), cn=Number(comments), ln=Number(likes);
+  const saveRate    = vn&&sn ? ((sn/vn)*100).toFixed(1)+'%' : null;
+  const commentRate = vn&&cn ? ((cn/vn)*100).toFixed(1)+'%' : null;
+  const engRate     = vn&&(ln+cn+sn) ? (((ln+cn+sn)/vn)*100).toFixed(1)+'%' : null;
+
+  function fmt(d){ if(!d) return '미기재'; var dt=new Date(d+'T00:00:00'); return (dt.getMonth()+1)+'월 '+dt.getDate()+'일'; }
+  var dateRange = dateStart ? (dateEnd && dateEnd!==dateStart ? fmt(dateStart)+' ~ '+fmt(dateEnd) : fmt(dateStart)) : '미기재';
+
+  const prompt =
+`당신은 인스타그램 육아 인플루언서 "샛별맘"의 브랜드 협업 성과를 정리하는 전문 마케팅 어시스턴트입니다.
+아래 데이터를 바탕으로 브랜드사에 제출할 수 있는 수준의 한국어 성과 보고서를 작성해주세요.
+
+━━━━━━━━━━━━━━━━━━━━━━━
+📦 브랜드 정보
+━━━━━━━━━━━━━━━━━━━━━━━
+- 브랜드/제품명: ${name||'미기재'}
+- 협업 종류: ${type||'미정'}
+- 진행 기간: ${dateRange}
+- 메모: ${memo||'없음'}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+📊 콘텐츠 성과 지표
+━━━━━━━━━━━━━━━━━━━━━━━
+- 조회수(도달): ${views ? Number(views).toLocaleString()+'회' : '미기재'}
+- 저장수: ${saves ? Number(saves).toLocaleString()+'회' : '미기재'}
+- 좋아요수: ${likes ? Number(likes).toLocaleString()+'개' : '미기재'}
+- 댓글수: ${comments ? Number(comments).toLocaleString()+'개' : '미기재'}
+- 저장율(저장/조회): ${saveRate||'계산 불가'}
+- 댓글율: ${commentRate||'계산 불가'}
+- 전체 참여율(좋아요+댓글+저장/조회): ${engRate||'계산 불가'}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+💰 수익 정보
+━━━━━━━━━━━━━━━━━━━━━━━
+- 정산 금액: ${revenue||'미기재'}
+- 판매 수량: ${units||'미기재'}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+🤝 브랜드 관계
+━━━━━━━━━━━━━━━━━━━━━━━
+- 재협업 의향: ${repeatLabel}
+- 피드백/후기: ${review||'없음'}
+
+━━━━━━━━━━━━━━━━━━━━━━━
+📝 보고서 작성 지침
+━━━━━━━━━━━━━━━━━━━━━━━
+아래 순서로 작성해주세요 (데이터 없는 섹션은 생략):
+
+1. **협업 성과 요약** — 핵심 수치 포함 2~3문장의 임팩트 있는 요약
+2. **주요 성과 지표** — 수치 항목 정리 (표 형식 권장)
+3. **콘텐츠 반응 분석** — 저장율·댓글율·참여율 해석. 인스타그램 육아 카테고리 평균(저장율 1~3%, 참여율 3~6%) 대비 평가 포함
+4. **인사이트 문구** — 브랜드사에 바로 전달할 수 있는 임팩트 있는 한 줄 문구 2~3개를 별도 블록으로 강조
+5. **수익 성과** — 있는 경우만 작성
+6. **향후 협업 방향** — 재협업 의향 + 다음 협업 시 개선 제안 1~2가지
+7. **총평** — 한 문장으로 마무리
+
+작성 스타일: 전문적이고 간결하게, 숫자는 굵게 강조, 브랜드사 담당자가 바로 공유할 수 있는 수준으로`;
+
+  // Show the prompt modal
+  document.getElementById('reportBrandName').textContent = name || '브랜드명 없음';
+  document.getElementById('btnPDF').style.display = 'none';
+  document.getElementById('reportBd').innerHTML = buildPromptUI(prompt);
+  document.getElementById('reportOverlay').classList.add('show');
+
+  // Auto-copy
+  navigator.clipboard.writeText(prompt).catch(()=>{});
+}
+
+function buildPromptUI(prompt){
+  const escaped = prompt.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#4CAF82;"></div>
+        <span style="font-size:13px;font-weight:700;color:#2C1810;">완성된 프롬프트가 준비됐어요</span>
+      </div>
+      <div style="font-size:12px;color:#8C6558;line-height:1.6;background:#FFF8F5;border-radius:10px;padding:12px 14px;border:1px solid #F0D9D0;">
+        ① 아래 <strong style="color:#C4573C;">복사 버튼</strong> 클릭
+        → ② <a href="https://claude.ai" target="_blank" style="color:#C4573C;font-weight:600;">Claude.ai</a> 새 채팅 열기
+        → ③ 붙여넣고 전송하면 보고서 완성!
+      </div>
+    </div>
+    <div style="position:relative;margin-bottom:12px;">
+      <pre id="promptText" style="
+        background:#F8F9FA;border:1.5px solid #E9ECEF;border-radius:10px;
+        padding:14px 14px 14px 14px;font-size:11.5px;line-height:1.75;
+        color:#2C1810;white-space:pre-wrap;word-break:break-word;
+        max-height:360px;overflow-y:auto;font-family:'Noto Sans KR',sans-serif;
+        margin:0;
+      ">${escaped}</pre>
+      <button id="btnCopyPrompt" onclick="doCopy()" style="
+        position:sticky;display:flex;align-items:center;gap:5px;
+        float:right;margin-top:8px;
+        padding:9px 20px;background:#C4573C;color:#fff;border:none;
+        border-radius:9px;font-size:13px;font-weight:700;
+        font-family:'Noto Sans KR',sans-serif;cursor:pointer;
+        transition:background .2s;width:100%;justify-content:center;
+      " onmouseover="this.style.background='#A03D2A'" onmouseout="this.style.background='#C4573C'">
+        📋 프롬프트 복사하기
+      </button>
+    </div>`;
+}
+
+function doCopy(){
+  const text = document.getElementById('promptText')?.innerText || '';
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('btnCopyPrompt');
+    if(!btn) return;
+    btn.textContent = '✅ 복사됐어요!';
+    btn.style.background = '#4CAF82';
+    setTimeout(()=>{
+      btn.innerHTML = '📋 프롬프트 복사하기';
+      btn.style.background = '#C4573C';
+    }, 2000);
+  }).catch(()=>{
+    // fallback: select text
+    const pre = document.getElementById('promptText');
+    if(pre){ const r=document.createRange(); r.selectNode(pre); window.getSelection().removeAllRanges(); window.getSelection().addRange(r); }
+    alert('Ctrl+C(또는 Cmd+C)로 복사해주세요!');
+  });
+}
+
+function closeReport(e){
+  if(!e||e.target===document.getElementById('reportOverlay'))
+    document.getElementById('reportOverlay').classList.remove('show');
+}
+
+
+function downloadPDF(){
+  const brand=document.getElementById('reportBrandName').textContent;
+  const content=document.getElementById('reportBd').innerHTML;
+  const today=new Date().toLocaleDateString('ko-KR');
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="ko"><head>
+<meta charset="UTF-8"><title>${brand} 성과 보고서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;color:#2C1810;padding:52px;background:#fff;}
+.bar{background:linear-gradient(135deg,#C4573C,#E8836A);height:5px;border-radius:3px;margin-bottom:36px;}
+.ttl{font-size:22px;font-weight:700;color:#C4573C;margin-bottom:4px;}
+.sub{font-size:12px;color:#BFA09A;margin-bottom:34px;}
+h3,.rc h3{font-size:13px;font-weight:700;color:#C4573C;margin:22px 0 7px;padding-bottom:5px;border-bottom:1.5px solid #F0D9D0;}
+h3:first-child,.rc h3:first-child{margin-top:0;}
+p,.rc p{font-size:13px;line-height:1.85;margin:4px 0 8px;}
+ul,.rc ul{padding-left:18px;margin:4px 0 8px;}
+li,.rc li{font-size:13px;line-height:1.85;margin-bottom:3px;}
+strong,.rc strong{color:#C4573C;}
+.footer{margin-top:44px;padding-top:14px;border-top:1px solid #F0D9D0;font-size:11px;color:#BFA09A;display:flex;justify-content:space-between;}
+@media print{body{padding:36px;}}
+</style></head><body>
+<div class="bar"></div>
+<div class="ttl">⭐ ${brand}</div>
+<div class="sub">협업 성과 보고서 · 샛별맘 · ${today}</div>
+${content}
+<div class="footer"><span>샛별맘 (@saetbyeolmom)</span><span>${today} 생성</span></div>
+</body></html>`);
+  win.document.close();
+  win.onload=()=>{ win.focus(); win.print(); };
+}
+
+
+
+
+
+
+/* ══════════════════════════════════════
+   GOAL DATA & RENDER
+══════════════════════════════════════ */
+const GOAL_STORAGE = 'saetbyeol_goals_v1';
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const NOW = new Date();
+const CUR_YEAR = NOW.getFullYear();
+const CUR_MONTH = NOW.getMonth(); // 0-indexed
+
+function loadGoals(){
+  try{ return JSON.parse(localStorage.getItem(GOAL_STORAGE))||getDefaultGoals(); }
+  catch(e){ return getDefaultGoals(); }
+}
+function saveGoals(g){ try{ localStorage.setItem(GOAL_STORAGE,JSON.stringify(g)); }catch(e){} }
+
+function getDefaultGoals(){
+  return {
+    year: CUR_YEAR,
+    annual: [
+      {id:'revenue', label:'연간 매출 목표', unit:'만원', target:0, current:0, color:'#E8836A'},
+      {id:'collab',  label:'협업 건수',      unit:'건',   target:0, current:0, color:'#6BAF8A'},
+      {id:'followers',label:'팔로워 수',     unit:'명',   target:0, current:0, color:'#6A9EC8'},
+      {id:'custom1', label:'기타 목표',      unit:'',     target:0, current:0, color:'#9B7EC8'},
+    ],
+    monthly: Array.from({length:12},(_,i)=>({
+      month: i+1,
+      collab: 0, collab_done: 0,
+      revenue_goal: 0, revenue_done: 0,
+      memo: '',
+    })),
+  };
+}
+
+function renderGoal(){
+  const goals = loadGoals();
+  const el = document.getElementById('goalView');
+
+  // ── Annual goals section ──────────────────────────────────────────
+  const annualCards = goals.annual.map((g,idx) => {
+    const pct = g.target > 0 ? Math.min(100, Math.round(g.current/g.target*100)) : 0;
+    const color = pct>=100 ? '#4CAF82' : pct>=70 ? '#F5A623' : g.color;
+    return `<div class="goal-card">
+      <button class="goal-edit-btn" onclick="openGoalEdit('annual',${idx})">✏️</button>
+      <div class="goal-card-label">${g.label}</div>
+      <div class="goal-card-values">
+        <span class="goal-card-current">${g.current.toLocaleString()}</span>
+        <span class="goal-card-target">/ ${g.target.toLocaleString()} ${g.unit}</span>
+      </div>
+      <div class="goal-progress-bar">
+        <div class="goal-progress-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+      <div class="goal-pct" style="color:${color}">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // ── Monthly goals table ───────────────────────────────────────────
+  const monthRows = goals.monthly.map((m,i) => {
+    const colPct = m.collab>0 ? Math.min(100,Math.round(m.collab_done/m.collab*100)) : 0;
+    const revPct = m.revenue_goal>0 ? Math.min(100,Math.round(m.revenue_done/m.revenue_goal*100)) : 0;
+    const isCur = i===CUR_MONTH;
+    const colColor = colPct>=100?'#4CAF82':colPct>=70?'#F5A623':'#6A9EC8';
+    const revColor = revPct>=100?'#4CAF82':revPct>=70?'#F5A623':'#E8836A';
+    return `<tr class="${isCur?'current-month':''}">
+      <td style="font-weight:${isCur?700:400};white-space:nowrap">
+        ${MONTHS[i]}${isCur?'<span class="this-month-badge">이번달</span>':''}
+      </td>
+      <td>
+        <div style="font-size:12px;margin-bottom:3px;color:var(--text-soft)">${m.collab_done}건 / 목표 ${m.collab}건</div>
+        <div class="goal-month-bar-wrap"><div class="goal-month-bar" style="width:${colPct}%;background:${colColor}"></div></div>
+      </td>
+      <td>
+        <div style="font-size:12px;margin-bottom:3px;color:var(--text-soft)">${m.revenue_done.toLocaleString()}만원 / 목표 ${m.revenue_goal.toLocaleString()}만원</div>
+        <div class="goal-month-bar-wrap"><div class="goal-month-bar" style="width:${revPct}%;background:${revColor}"></div></div>
+      </td>
+      <td style="font-size:12px;color:var(--text-soft);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.memo||'—'}</td>
+      <td><button class="month-edit-btn" onclick="openMonthEdit(${i})">수정</button></td>
+    </tr>`;
+  }).join('');
+
+  // ── This month's schedule ─────────────────────────────────────────
+  function pad(n){ return String(n).padStart(2,'0'); }
+  const curMonthStr = CUR_YEAR+'-'+pad(CUR_MONTH+1);
+  const thisMonthBrands = brands.filter(b=>{
+    const s=b.dateStart||b.date||'';
+    const e=b.dateEnd||s;
+    return s && (s.startsWith(curMonthStr)||e.startsWith(curMonthStr));
+  }).sort((a,b)=>(a.dateStart||a.date||'').localeCompare(b.dateStart||b.date||''));
+
+  const STATUS_COLORS_MAP = {
+    '진행확정':'#4CAF82','진행중':'#34A853','제안예정':'#4A90D9',
+    '제안완료':'#F5A623','완료':'#9B7EC8','보류':'#9E9E9E','제안후보':'#B0BEC5'
+  };
+  const scheduleChips = thisMonthBrands.length
+    ? thisMonthBrands.map(b=>`
+        <div class="schedule-chip" onclick="setView('cal')">
+          <div class="schedule-chip-dot" style="background:${STATUS_COLORS_MAP[b.status]||'#ccc'}"></div>
+          <span class="schedule-chip-name">${b.name}</span>
+          <span class="schedule-chip-date">${dateStr(b)}</span>
+        </div>`).join('')
+    : '<div style="font-size:13px;color:var(--text-muted);">이번 달 등록된 협업 일정이 없어요</div>';
+
+  el.innerHTML = `<div class="goal-wrap">
+
+    <!-- 이번 달 협업 일정 -->
+    <div class="goal-section">
+      <div class="goal-section-hd">
+        <div class="goal-section-title">📅 ${CUR_YEAR}년 ${MONTHS[CUR_MONTH]} 협업 일정</div>
+        <button onclick="setView('cal')" style="background:transparent;border:1.5px solid var(--border);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--text-soft);cursor:pointer;font-family:inherit;">캘린더 보기 →</button>
+      </div>
+      <div class="goal-section-bd">
+        <div class="goal-schedule-strip">${scheduleChips}</div>
+      </div>
+    </div>
+
+    <!-- 연간 목표 -->
+    <div class="goal-section">
+      <div class="goal-section-hd">
+        <div class="goal-section-title">🎯 ${CUR_YEAR}년 연간 목표</div>
+        <button onclick="openAnnualEdit()" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:5px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;">목표 설정</button>
+      </div>
+      <div class="goal-section-bd">
+        <div class="goal-year-grid">${annualCards}</div>
+      </div>
+    </div>
+
+    <!-- 월간 목표 -->
+    <div class="goal-section">
+      <div class="goal-section-hd">
+        <div class="goal-section-title">📆 월간 목표 & 실적</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="goal-month-table">
+          <thead><tr>
+            <th>월</th>
+            <th>협업 건수</th>
+            <th>매출</th>
+            <th>메모</th>
+            <th></th>
+          </tr></thead>
+          <tbody>${monthRows}</tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Goal Edit Modal -->
+  <div class="modal-overlay" id="goalModalOverlay" onclick="closeGoalModal(event)">
+    <div class="goal-modal" id="goalModalBox"></div>
+  </div>`;
+}
+
+/* ── Goal Edit Modals ── */
+function closeGoalModal(e){
+  if(!e||e.target===document.getElementById('goalModalOverlay'))
+    document.getElementById('goalModalOverlay').classList.remove('show');
+}
+
+function openAnnualEdit(){
+  const goals = loadGoals();
+  const fields = goals.annual.map((g,i)=>`
+    <div style="margin-bottom:14px;">
+      <label style="font-size:11px;font-weight:700;color:var(--text-soft);display:block;margin-bottom:4px;">${g.label}</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">목표</div>
+          <input class="form-input" id="ag_target_${i}" type="number" value="${g.target}" placeholder="0" style="padding:7px 10px;">
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">현재 실적</div>
+          <input class="form-input" id="ag_current_${i}" type="number" value="${g.current}" placeholder="0" style="padding:7px 10px;">
+        </div>
+      </div>
+      <div style="margin-top:6px;">
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:3px;">항목명 / 단위</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+          <input class="form-input" id="ag_label_${i}" value="${g.label}" style="padding:7px 10px;">
+          <input class="form-input" id="ag_unit_${i}" value="${g.unit}" placeholder="만원" style="padding:7px 10px;">
+        </div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('goalModalBox').innerHTML = `
+    <div style="font-family:'Gowun Dodum',serif;font-size:17px;margin-bottom:18px;">🎯 연간 목표 설정</div>
+    ${fields}
+    <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;">
+      <button class="btn-cancel" onclick="closeGoalModal()">취소</button>
+      <button class="btn-save" onclick="saveAnnualEdit(${goals.annual.length})">저장</button>
+    </div>`;
+  document.getElementById('goalModalOverlay').classList.add('show');
+}
+
+function saveAnnualEdit(count){
+  const goals = loadGoals();
+  for(let i=0;i<count;i++){
+    goals.annual[i].target  = parseFloat(document.getElementById('ag_target_'+i).value)||0;
+    goals.annual[i].current = parseFloat(document.getElementById('ag_current_'+i).value)||0;
+    goals.annual[i].label   = document.getElementById('ag_label_'+i).value.trim()||goals.annual[i].label;
+    goals.annual[i].unit    = document.getElementById('ag_unit_'+i).value.trim();
+  }
+  saveGoals(goals);
+  closeGoalModal();
+  renderGoal();
+}
+
+function openMonthEdit(monthIdx){
+  const goals = loadGoals();
+  const m = goals.monthly[monthIdx];
+  document.getElementById('goalModalBox').innerHTML = `
+    <div style="font-family:'Gowun Dodum',serif;font-size:17px;margin-bottom:18px;">📆 ${MONTHS[monthIdx]} 목표 설정</div>
+    <div class="form-group">
+      <label class="form-label">협업 목표 건수</label>
+      <input class="form-input" id="me_collab" type="number" value="${m.collab}" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">협업 완료 건수 (실적)</label>
+      <input class="form-input" id="me_collab_done" type="number" value="${m.collab_done}" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">매출 목표 (만원)</label>
+      <input class="form-input" id="me_rev_goal" type="number" value="${m.revenue_goal}" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">매출 실적 (만원)</label>
+      <input class="form-input" id="me_rev_done" type="number" value="${m.revenue_done}" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">메모 / 이번 달 포커스</label>
+      <textarea class="form-textarea" id="me_memo" style="min-height:60px">${m.memo||''}</textarea>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;justify-content:flex-end;">
+      <button class="btn-cancel" onclick="closeGoalModal()">취소</button>
+      <button class="btn-save" onclick="saveMonthEdit(${monthIdx})">저장</button>
+    </div>`;
+  document.getElementById('goalModalOverlay').classList.add('show');
+}
+
+function saveMonthEdit(idx){
+  const goals = loadGoals();
+  goals.monthly[idx].collab        = parseFloat(document.getElementById('me_collab').value)||0;
+  goals.monthly[idx].collab_done   = parseFloat(document.getElementById('me_collab_done').value)||0;
+  goals.monthly[idx].revenue_goal  = parseFloat(document.getElementById('me_rev_goal').value)||0;
+  goals.monthly[idx].revenue_done  = parseFloat(document.getElementById('me_rev_done').value)||0;
+  goals.monthly[idx].memo          = document.getElementById('me_memo').value.trim();
+  saveGoals(goals);
+  closeGoalModal();
+  renderGoal();
+}
+
+
+/* ══════════════════════════════════════
+   SUPABASE CONFIG — REST API (no SDK)
+══════════════════════════════════════ */
+const SUPA_URL = 'https://llxltmhiijnxgmihgksw.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxseGx0bWhpaWpueGdtaWhna3N3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNDgxMDYsImV4cCI6MjA5MDYyNDEwNn0.BjGFgWDN0C9pje1HKzDiXRFOs4LgooBUtLdeO6wbpkE';
+
+let currentUser = null;
+let currentRole = 'user';
+let accessToken = null;
+let refreshToken = null;
+
+/* ── Supabase REST helpers ── */
+async function supa(path, opts={}){
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + (accessToken || SUPA_KEY),
+  };
+  if(opts.prefer) headers['Prefer'] = opts.prefer;
+  const res = await fetch(SUPA_URL + path, {
+    method: opts.method || 'GET',
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch(e) {}
+  if(!res.ok) throw new Error((data?.message || data?.error_description || data?.msg || res.status));
+  return data;
+}
+
+async function supaAuth(path, body){
+  const res = await fetch(SUPA_URL + '/auth/v1' + path, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'apikey': SUPA_KEY },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data?.error_description || data?.msg || data?.message || '오류가 발생했어요.');
+  return data;
+}
+
+/* ── Session persistence ── */
+function saveSession(session){
+  if(!session) return;
+  accessToken = session.access_token;
+  refreshToken = session.refresh_token;
+  try {
+    localStorage.setItem('supa_access', session.access_token);
+    localStorage.setItem('supa_refresh', session.refresh_token);
+    localStorage.setItem('supa_expires', session.expires_at || (Date.now()/1000 + 3600));
+  } catch(e){}
+}
+function clearSession(){
+  accessToken = null; refreshToken = null;
+  try { localStorage.removeItem('supa_access'); localStorage.removeItem('supa_refresh'); localStorage.removeItem('supa_expires'); } catch(e){}
+}
+function loadStoredSession(){
+  try {
+    const at = localStorage.getItem('supa_access');
+    const rt = localStorage.getItem('supa_refresh');
+    const exp = parseFloat(localStorage.getItem('supa_expires') || '0');
+    if(at && exp > Date.now()/1000) { accessToken=at; refreshToken=rt; return true; }
+  } catch(e){}
+  return false;
+}
+async function refreshSession(){
+  if(!refreshToken) return false;
+  try {
+    const data = await supaAuth('/token?grant_type=refresh_token', { refresh_token: refreshToken });
+    saveSession(data);
+    return true;
+  } catch(e) { clearSession(); return false; }
+}
+
+/* ── AUTH UI ── */
+function switchTab(tab){
+  const isLogin = tab==='login';
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+  document.getElementById('formLogin').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('formSignup').style.display = !isLogin ? 'block' : 'none';
+  document.getElementById('formReset').style.display = 'none';
+}
+function showReset(){
+  document.getElementById('formLogin').style.display='none';
+  document.getElementById('formSignup').style.display='none';
+  document.getElementById('formReset').style.display='block';
+}
+function setAuthMsg(id, msg, type='error'){
+  const el=document.getElementById(id);
+  if(el){ el.textContent=msg; el.className='auth-msg '+(type==='error'?'error':'success'); }
+}
+function setAuthLoading(btnId, loading, label){
+  const btn=document.getElementById(btnId);
+  if(btn){ btn.disabled=loading; if(label) btn.textContent=loading?'처리 중…':label; }
+}
+
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  if(!email||!pw){ setAuthMsg('loginMsg','이메일과 비밀번호를 입력해주세요.'); return; }
+  setAuthLoading('btnLogin', true, '로그인');
+  setAuthMsg('loginMsg','');
+  try {
+    const data = await supaAuth('/token?grant_type=password', { email, password:pw });
+    saveSession(data);
+    await onLogin(data.user);
+  } catch(e) {
+    const msg = e.message.includes('Invalid login') ? '이메일 또는 비밀번호가 올바르지 않아요.'
+              : e.message.includes('Email not confirmed') ? '이메일 인증이 필요해요. 받은 메일함을 확인해주세요.'
+              : e.message;
+    setAuthMsg('loginMsg', msg);
+  }
+  setAuthLoading('btnLogin', false, '로그인');
+}
+
+async function doSignup(){
+  const email = document.getElementById('signupEmail').value.trim();
+  const pw = document.getElementById('signupPw').value;
+  const pw2 = document.getElementById('signupPw2').value;
+  if(!email||!pw){ setAuthMsg('signupMsg','이메일과 비밀번호를 입력해주세요.'); return; }
+  if(pw.length<6){ setAuthMsg('signupMsg','비밀번호는 6자 이상이어야 해요.'); return; }
+  if(pw!==pw2){ setAuthMsg('signupMsg','비밀번호가 일치하지 않아요.'); return; }
+  setAuthLoading('btnSignup', true, '회원가입');
+  setAuthMsg('signupMsg','');
+  try {
+    await supaAuth('/signup', { email, password:pw });
+    setAuthMsg('signupMsg','✅ 가입 완료! 이메일 인증 링크를 확인해주세요.','success');
+  } catch(e) {
+    const msg = e.message.includes('already registered') ? '이미 가입된 이메일이에요.' : e.message;
+    setAuthMsg('signupMsg', msg);
+  }
+  setAuthLoading('btnSignup', false, '회원가입');
+}
+
+async function doReset(){
+  const email = document.getElementById('resetEmail').value.trim();
+  if(!email){ setAuthMsg('resetMsg','이메일을 입력해주세요.'); return; }
+  try {
+    await fetch(SUPA_URL+'/auth/v1/recover', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPA_KEY},
+      body:JSON.stringify({email})
+    });
+    setAuthMsg('resetMsg','✅ 재설정 링크를 발송했어요. 메일함을 확인해주세요.','success');
+  } catch(e){ setAuthMsg('resetMsg', e.message); }
+}
+
+async function doLogout(){
+  try { await fetch(SUPA_URL+'/auth/v1/logout', { method:'POST', headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+accessToken} }); } catch(e){}
+  clearSession();
+  // Reload page for clean state
+  window.location.reload();
+}
+
+async function fetchRole(userId){
+  try {
+    const data = await supa('/rest/v1/profiles?select=role&id=eq.'+userId+'&limit=1');
+    return Array.isArray(data) && data.length ? (data[0].role||'user') : 'user';
+  } catch(e){ return 'user'; }
+}
+
+async function onLogin(user){
+  currentUser = user;
+  currentRole = await fetchRole(user.id);
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appContent').style.display='block';
+  document.getElementById('userBadge').style.display='flex';
+  document.getElementById('userEmailDisplay').textContent=user.email;
+  document.getElementById('userRoleChip').textContent=currentRole==='admin'?'👑 Admin':'User';
+  document.getElementById('userRoleChip').style.background=currentRole==='admin'?'rgba(255,215,0,.3)':'rgba(255,255,255,.2)';
+  document.getElementById('btnAdminPanel').style.display=currentRole==='admin'?'block':'none';
+  load(); render();
+}
+
+/* ══════════════════════════════════════
+   ADMIN PANEL
+══════════════════════════════════════ */
+async function openAdmin(){
+  if(currentRole!=='admin'){ alert('관리자 권한이 필요해요.'); return; }
+  document.getElementById('adminOverlay').classList.add('show');
+  document.getElementById('adminBd').innerHTML='<div class="admin-empty">불러오는 중…</div>';
+  await loadAdminData();
+}
+function closeAdmin(e){
+  if(!e||e.target===document.getElementById('adminOverlay'))
+    document.getElementById('adminOverlay').classList.remove('show');
+}
+
+async function loadAdminData(){
+  try {
+    const profiles = await supa('/rest/v1/profiles?select=*&order=created_at.desc');
+    const totalBrands=brands.length;
+    const confirmed=brands.filter(b=>b.status==='진행확정'||b.status==='진행중').length;
+
+    const usersHtml = !profiles.length
+      ? '<div class="admin-empty">등록된 회원이 없어요.</div>'
+      : profiles.map(p=>{
+          const email = (p.email||'—').replace(/'/g,'&#39;');
+          const date = p.created_at ? new Date(p.created_at).toLocaleDateString('ko-KR') : '—';
+          const selUser = p.role==='user' ? 'selected' : '';
+          const selAdmin = p.role==='admin' ? 'selected' : '';
+          return '<div class="admin-user-row">'
+            +'<div style="flex:1">'
+            +'<div class="admin-user-email">'+email+'</div>'
+            +'<div class="admin-user-date">가입일: '+date+'</div>'
+            +'</div>'
+            +'<select class="admin-role-select" onchange="updateRole(''+p.id+'',this.value)">'
+            +'<option value="user" '+selUser+'>User</option>'
+            +'<option value="admin" '+selAdmin+'>Admin</option>'
+            +'</select>'
+            +'<button class="btn-admin-action btn-kick" onclick="deleteUser(''+p.id+'',''+email+'')">삭제</button>'
+            +'</div>';
+        }).join('');
+
+    const statsHtml = '<div class="admin-stats-grid">'
+      +'<div class="admin-stat-card"><div class="admin-stat-num">'+profiles.length+'</div><div class="admin-stat-label">전체 회원</div></div>'
+      +'<div class="admin-stat-card"><div class="admin-stat-num">'+totalBrands+'</div><div class="admin-stat-label">등록 브랜드</div></div>'
+      +'<div class="admin-stat-card"><div class="admin-stat-num">'+confirmed+'</div><div class="admin-stat-label">진행중 협업</div></div>'
+      +'</div>';
+
+    document.getElementById('adminBd').innerHTML =
+      '<div class="admin-section">'
+      +'<div class="admin-section-title">📊 현황</div>'
+      +statsHtml
+      +'</div>'
+      +'<div class="admin-section">'
+      +'<div class="admin-section-title">👥 회원 관리</div>'
+      +usersHtml
+      +'</div>';
+  } catch(e){
+    document.getElementById('adminBd').innerHTML='<div class="admin-empty">⚠️ '+e.message+'</div>';
+  }
+}
+
+async function updateRole(userId, newRole){
+  try {
+    await supa('/rest/v1/profiles?id=eq.'+userId, {
+      method:'PATCH', prefer:'return=minimal', body:{role:newRole}
+    });
+    showToast(newRole==='admin'?'👑 Admin 권한 부여됨':'User로 변경됨');
+  } catch(e){ alert('권한 변경 실패: '+e.message); }
+}
+
+async function deleteUser(userId, email){
+  if(!confirm(email+' 회원을 삭제할까요?')) return;
+  try {
+    await supa('/rest/v1/profiles?id=eq.'+userId, { method:'DELETE' });
+    showToast('삭제됐어요.');
+    await loadAdminData();
+  } catch(e){ alert('삭제 실패: '+e.message); }
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#2C1810;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+/* ── Init ── */
+(async function init(){
+  // Try restoring session from localStorage
+  if(loadStoredSession()){
+    try {
+      // Verify token is still valid by fetching user
+      const res = await fetch(SUPA_URL+'/auth/v1/user', {
+        headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+accessToken}
+      });
+      if(res.ok){
+        const user = await res.json();
+        await onLogin(user);
+        return;
+      }
+      // Try refresh
+      const refreshed = await refreshSession();
+      if(refreshed){
+        const res2 = await fetch(SUPA_URL+'/auth/v1/user', {
+          headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+accessToken}
+        });
+        if(res2.ok){ await onLogin(await res2.json()); return; }
+      }
+    } catch(e){ clearSession(); }
+  }
+  // No valid session — show login screen
+  document.getElementById('authScreen').style.display='flex';
+})();
+</script>
+</body>
+</html>
